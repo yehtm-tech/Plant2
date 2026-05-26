@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4-2 種子的萌發與幼苗的生長 - Puti-AI 互動簡報</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              green: '#10b981',
+              glow: 'rgba(16, 185, 129, 0.4)',
+              dark: '#060d0a',
+              card: 'rgba(12, 24, 18, 0.75)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;700&display=swap');
+    
+    body {
+      font-family: 'Noto Sans TC', 'Orbitron', sans-serif;
+      background-color: var(--bg-dark, #060d0a);
+      color: var(--text-color, #e2e8f0);
+      overflow: hidden;
+      transition: background-color 0.5s ease, color 0.5s ease;
+    }
+
+    /* Theme Stylesheets dynamic via CSS Variables */
+    :root {
+      --primary: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.4);
+      --secondary: #059669;
+      --accent: #34d399;
+      --bg-dark: #060d0a;
+      --bg-card: rgba(12, 24, 18, 0.75);
+      --text-color: #e2e8f0;
+    }
+
+    /* Cyberglass card glassmorphism */
+    .cyber-glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .cyber-border-glow {
+      box-shadow: 0 0 15px var(--primary-glow);
+      border: 1px solid var(--primary);
+    }
+
+    /* 3D transitions for slides */
+    .slide-container {
+      perspective: 1500px;
+    }
+
+    .slide-card {
+      transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.8s ease, filter 0.8s ease;
+      transform-style: preserve-3d;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      filter: blur(10px) brightness(0.5);
+    }
+
+    .slide-card.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg);
+      filter: blur(0px) brightness(1);
+      z-index: 10;
+    }
+
+    .slide-card.prev {
+      transform: translate3d(-100%, 0, -200px) rotateY(35deg);
+      opacity: 0;
+    }
+
+    .slide-card.next {
+      transform: translate3d(100%, 0, -200px) rotateY(-35deg);
+      opacity: 0;
+    }
+
+    /* Custom Scrollbar for inner card scrolling */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.1);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 3px;
+    }
+
+    /* Neon Gradient Text */
+    .neon-text-gradient {
+      background: linear-gradient(135deg, #ffffff 30%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(255,255,255,0.1);
+    }
+
+    /* Pulse animation */
+    @keyframes cyber-pulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.8); }
+    }
+    .active-pulse {
+      animation: cyber-pulse 2s infinite;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between p-4 md:p-6 select-none">
+
+  <!-- Interactive Background Canvas Particles -->
+  <canvas id="bgCanvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+  <!-- Physical Confetti Canvas for Correct Answers -->
+  <canvas id="confettiCanvas" class="absolute inset-0 pointer-events-none z-40"></canvas>
+
+  <!-- Top bar: Header & Theme Switcher -->
+  <header class="relative z-20 flex flex-wrap justify-between items-center gap-4 bg-opacity-80 cyber-glass p-4 rounded-xl border border-white/5 shadow-2xl">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-gradient-to-br from-emerald-400 to-teal-600 shadow-md">
+        <i class="fa-solid fa-seedling text-white text-xl animate-bounce"></i>
+      </div>
+      <div>
+        <h1 class="font-bold tracking-wider text-sm md:text-lg">植物生命奧秘：萌芽與生長</h1>
+        <p class="text-[10px] text-gray-400 font-mono">Puti-AI BIO-PORTAL V3.0</p>
+      </div>
+    </div>
+
+    <!-- Right Side Toolbar -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <!-- Theme Switcher dropdown/buttons -->
+      <div class="flex items-center gap-1.5 bg-black/40 p-1.5 rounded-lg border border-white/5 text-xs">
+        <span class="text-gray-400 font-mono mr-1"><i class="fa-solid fa-palette"></i></span>
+        <button onclick="changeTheme('emerald')" class="w-5 h-5 rounded-full bg-emerald-500 border border-white/20" title="翡翠綠能"></button>
+        <button onclick="changeTheme('cyber')" class="w-5 h-5 rounded-full bg-cyan-500 border border-white/20" title="東京霓虹"></button>
+        <button onclick="changeTheme('solar')" class="w-5 h-5 rounded-full bg-amber-500 border border-white/20" title="太陽輻射"></button>
+        <button onclick="changeTheme('deepblue')" class="w-5 h-5 rounded-full bg-blue-600 border border-white/20" title="深海生物"></button>
+        <button onclick="changeTheme('radioactive')" class="w-5 h-5 rounded-full bg-fuchsia-600 border border-white/20" title="生物基因"></button>
+      </div>
+      
+      <!-- Audio toggle -->
+      <button id="audioToggleBtn" onclick="toggleAudio()" class="p-2 rounded-lg bg-black/40 border border-white/10 text-gray-400 hover:text-white transition-colors text-xs" title="切換音效">
+        <i id="volumeIcon" class="fa-solid fa-volume-high"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Presentation Area (Slides Wrapper) -->
+  <main class="relative flex-1 my-4 md:my-6 slide-container overflow-hidden z-10">
+
+    <!-- Slide 1: Cover Screen -->
+    <section class="slide-card active flex flex-col items-center justify-center p-4 md:p-8" id="slide-0">
+      <div class="cyber-glass p-8 md:p-12 rounded-3xl max-w-4xl w-full text-center border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative overflow-hidden flex flex-col items-center">
+        <!-- Grid laser glow background decoration -->
+        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/20 via-transparent to-transparent opacity-50 pointer-events-none"></div>
+        <span class="px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-xs text-emerald-400 font-mono tracking-widest mb-4">BIOLOGY UNIT 4-2</span>
+        <h2 class="text-3xl md:text-6xl font-black mb-6 tracking-tight leading-tight neon-text-gradient">種子的萌發與<br><span class="text-white">幼苗的生長</span></h2>
+        <p class="text-gray-400 text-sm md:text-base max-w-xl mb-8 leading-relaxed">
+          探索種子如何在漫長等待與惡劣環境中，經由水分、酵素與能量的完美協同作用，打破沉睡，破土而出，成就綠色奇蹟。
+        </p>
+        <div class="flex flex-col md:flex-row gap-4 w-full justify-center">
+          <button onclick="goToSlide(1)" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 font-bold text-white shadow-lg active-pulse transform hover:scale-105 transition-all text-sm tracking-wider">
+            進入微觀生命探索 <i class="fa-solid fa-chevron-right ml-2"></i>
+          </button>
+          <div class="flex items-center justify-center gap-2 text-xs text-gray-500 font-mono">
+            <i class="fa-regular fa-keyboard"></i> 支援左右方向鍵與手勢滑動
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Seed Mission -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-1">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-6">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-parachute-box text-emerald-400"></i> 種子的終極使命：延續與散播
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">01 / 種子功能</span>
+          </div>
+          <p class="text-gray-300 text-sm md:text-base mb-6">植物無法移動，但它們的種子是一台配備頂尖防護的時空膠囊：</p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div onclick="interactiveCardClick(this)" class="p-6 rounded-xl bg-black/30 border border-white/5 hover:border-emerald-500/50 transition-all group cursor-pointer">
+              <div class="w-12 h-12 rounded-lg bg-emerald-950/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-wind text-emerald-400 text-xl"></i>
+              </div>
+              <h4 class="text-lg font-bold mb-2 text-white group-hover:text-emerald-300 transition-colors">長距離散播</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">利用風力、水流、動物或自身彈射，帶著基因體航向未知的肥沃土壤，擴展植物族群。</p>
+            </div>
+            
+            <div onclick="interactiveCardClick(this)" class="p-6 rounded-xl bg-black/30 border border-white/5 hover:border-emerald-500/50 transition-all group cursor-pointer">
+              <div class="w-12 h-12 rounded-lg bg-emerald-950/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-snowflake text-emerald-400 text-xl"></i>
+              </div>
+              <h4 class="text-lg font-bold mb-2 text-white group-hover:text-emerald-300 transition-colors">度過惡劣環境</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">堅硬的種皮與天然屏障，保護胚胎在乾旱、極寒或高溫的大自然磨難中，依然存活。</p>
+            </div>
+
+            <div onclick="interactiveCardClick(this)" class="p-6 rounded-xl bg-black/30 border border-white/5 hover:border-emerald-500/50 transition-all group cursor-pointer">
+              <div class="w-12 h-12 rounded-lg bg-emerald-950/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-hourglass-half text-emerald-400 text-xl"></i>
+              </div>
+              <h4 class="text-lg font-bold mb-2 text-white group-hover:text-emerald-300 transition-colors">極限減速狀態</h4>
+              <p class="text-xs text-gray-400 leading-relaxed"><strong>含水量降到極低</strong>，細胞代謝作用幾乎停止，以最低碳排、最長壽命的靜止姿態等待時機。</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-6 pt-4 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 點選上述卡片，體驗微音效反饋</span>
+          <span class="text-emerald-400">關鍵字：長距離散播、低含水量、停止生長</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Three Steps of Germination -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-2">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-6">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-circle-play text-emerald-400"></i> 萌發三部曲：啟動生命倒數
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">02 / 萌發歷程</span>
+          </div>
+          <p class="text-gray-300 text-sm md:text-base mb-6">當種子偵測到有利環境時，會依序觸發不可逆的連鎖生理機制：</p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+            <!-- Connector laser line for styling -->
+            <div class="hidden md:block absolute top-12 left-1/6 right-1/6 h-[2px] bg-gradient-to-r from-emerald-500/30 via-emerald-400 to-emerald-500/30 z-0"></div>
+
+            <div onclick="interactiveCardClick(this)" class="relative z-10 p-6 rounded-xl bg-black/40 border border-emerald-500/20 hover:border-emerald-400 transition-all flex flex-col items-center text-center cursor-pointer">
+              <div class="w-12 h-12 rounded-full bg-emerald-950 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 font-black text-lg mb-4">1</div>
+              <h4 class="text-lg font-bold mb-2 text-white">吸水膨脹</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">種子大量吸水，導致種皮因內部壓力而破裂。此步驟會迅速激活體內沉睡的各類水解酵素。</p>
+            </div>
+
+            <div onclick="interactiveCardClick(this)" class="relative z-10 p-6 rounded-xl bg-black/40 border border-emerald-500/20 hover:border-emerald-400 transition-all flex flex-col items-center text-center cursor-pointer">
+              <div class="w-12 h-12 rounded-full bg-emerald-950 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 font-black text-lg mb-4">2</div>
+              <h4 class="text-lg font-bold mb-2 text-white">全面代謝</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">空氣、水自破裂處湧入，細胞呼吸作用、大分子養分分解與能量合成（ATP）開始呈指數型飆升。</p>
+            </div>
+
+            <div onclick="interactiveCardClick(this)" class="relative z-10 p-6 rounded-xl bg-black/40 border border-emerald-500/20 hover:border-emerald-400 transition-all flex flex-col items-center text-center cursor-pointer">
+              <div class="w-12 h-12 rounded-full bg-emerald-950 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 font-black text-lg mb-4">3</div>
+              <h4 class="text-lg font-bold mb-2 text-white">胚根突出</h4>
+              <p class="text-xs text-gray-400 leading-relaxed"><strong>胚根最先突出種皮</strong>，發育為初生根，率先穩固植株根基並開始吸取外界水源。</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-6 pt-4 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 點選各階段卡片可激活聲音訊號</span>
+          <span class="text-emerald-400">關鍵：水解酶激活 -> 胚根最先突出</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Nutrition War -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-3">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-cubes text-emerald-400"></i> 種子營養金庫：胚乳 vs 子葉
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">03 / 營養構造</span>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Beans Sub-card -->
+            <div class="p-5 rounded-xl bg-emerald-950/20 border border-emerald-500/20 hover:border-emerald-500/40 transition-all">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="px-2 py-1 rounded bg-emerald-500 text-black text-xs font-bold">雙子葉代表</span>
+                <h4 class="text-lg font-black text-emerald-300">菜豆 (無胚乳種子)</h4>
+              </div>
+              <p class="text-xs text-gray-300 mb-4 leading-relaxed">
+                養分於發育過程中已轉移並儲存於巨大的<strong>子葉</strong>中。萌發時直接由子葉提供大分子養分分解物。
+              </p>
+              <!-- Interactive Beans Pathway -->
+              <div class="bg-black/40 p-3 rounded-lg border border-white/5">
+                <div class="text-[11px] font-mono text-gray-400 uppercase tracking-widest mb-2">分解與運輸路徑</div>
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                  <span class="px-2 py-1 bg-emerald-950 rounded text-emerald-300">子葉</span>
+                  <i class="fa-solid fa-arrow-right text-emerald-500"></i>
+                  <span class="px-2 py-1 bg-black rounded">分解成單醣/胺基酸</span>
+                  <i class="fa-solid fa-arrow-right text-emerald-500"></i>
+                  <span class="px-2 py-1 bg-emerald-950 rounded text-emerald-300">生長的胚</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Corn Sub-card -->
+            <div class="p-5 rounded-xl bg-cyan-950/20 border border-cyan-500/20 hover:border-cyan-500/40 transition-all">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="px-2 py-1 rounded bg-cyan-500 text-black text-xs font-bold">單子葉代表</span>
+                <h4 class="text-lg font-black text-cyan-300">玉米 (有胚乳種子)</h4>
+              </div>
+              <p class="text-xs text-gray-300 mb-4 leading-relaxed">
+                養分儲存在肥厚的<strong>胚乳</strong>中。<strong>子葉不儲存養分</strong>，其功能是充當「吸收與轉運的橋樑」。
+              </p>
+              <!-- Interactive Corn Pathway -->
+              <div class="bg-black/40 p-3 rounded-lg border border-white/5">
+                <div class="text-[11px] font-mono text-gray-400 uppercase tracking-widest mb-2">分解與運輸路徑</div>
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                  <span class="px-2 py-1 bg-cyan-950 rounded text-cyan-300">胚乳 (提供)</span>
+                  <i class="fa-solid fa-right-long text-cyan-500"></i>
+                  <span class="px-2 py-1 bg-cyan-950 rounded text-cyan-300">子葉 (吸收轉運)</span>
+                  <i class="fa-solid fa-right-long text-cyan-500"></i>
+                  <span class="px-2 py-1 bg-cyan-950 rounded text-cyan-300">生長的胚</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nutrient Flow mechanism -->
+          <div class="mt-6 p-4 rounded-xl bg-black/40 border border-white/5 text-xs text-gray-400 leading-relaxed">
+            <span class="font-bold text-white"><i class="fa-solid fa-flask"></i> 養分化學轉變：</span>
+            醣類、蛋白質和脂質等<strong>大分子養分</strong> $\rightarrow$ 加水分解 $\rightarrow$ 變成<strong>小分子養分</strong>（葡萄糖、胺基酸等） $\rightarrow$ 運送至胚芽、胚根供細胞呼吸與分裂使用。
+          </div>
+        </div>
+        
+        <div class="pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 有胚乳與無胚乳種子的儲存部位是考試熱點</span>
+          <span class="text-emerald-400">關鍵：菜豆(子葉)、玉米(胚乳)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Interactive Germination Lab Simulator -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-4">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div class="h-full flex flex-col justify-between">
+          <div class="flex justify-between items-center border-b border-white/10 pb-2 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-sliders text-emerald-400"></i> 萌發環境模擬實驗室 (Germination Lab)
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">04 / 實驗模擬</span>
+          </div>
+
+          <!-- Simulation Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center flex-1">
+            <!-- Left Side controls -->
+            <div class="md:col-span-5 bg-black/40 p-4 rounded-xl border border-white/5 flex flex-col gap-4">
+              <div class="text-xs font-mono text-gray-400 mb-2 uppercase tracking-wider flex justify-between">
+                <span>調節環境因子</span>
+                <span class="text-emerald-400">* 即時漸變</span>
+              </div>
+              
+              <!-- Slider 1: Water -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-gray-300"><i class="fa-solid fa-droplet text-blue-400 mr-1"></i> 水分 (Water)</span>
+                  <span class="font-mono text-blue-400" id="val-water">40%</span>
+                </div>
+                <input type="range" min="0" max="100" value="40" oninput="updateSimulator()" id="sim-water" class="w-full accent-blue-500 bg-gray-800 rounded-lg appearance-none h-1.5">
+              </div>
+
+              <!-- Slider 2: Temp -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-gray-300"><i class="fa-solid fa-temperature-high text-red-400 mr-1"></i> 溫度 (Temp)</span>
+                  <span class="font-mono text-red-400" id="val-temp">15°C</span>
+                </div>
+                <input type="range" min="0" max="50" value="15" oninput="updateSimulator()" id="sim-temp" class="w-full accent-red-500 bg-gray-800 rounded-lg appearance-none h-1.5">
+              </div>
+
+              <!-- Slider 3: Oxygen -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-gray-300"><i class="fa-solid fa-wind text-cyan-300 mr-1"></i> 氧氣 ($O_2$)</span>
+                  <span class="font-mono text-cyan-300" id="val-oxygen">10%</span>
+                </div>
+                <input type="range" min="0" max="100" value="10" oninput="updateSimulator()" id="sim-oxygen" class="w-full accent-cyan-400 bg-gray-800 rounded-lg appearance-none h-1.5">
+              </div>
+
+              <!-- Toggle seed type: Lettuce vs Butterfly Pea -->
+              <div class="border-t border-white/5 pt-3 mt-1">
+                <span class="text-xs text-gray-400 block mb-2"><i class="fa-solid fa-sun text-amber-400 mr-1"></i> 光照對不同種子的影響:</span>
+                <div class="flex gap-2">
+                  <button id="seed-lettuce" onclick="toggleSeedLight(true)" class="flex-1 py-1.5 px-3 rounded bg-emerald-500 text-black font-bold text-xs transition-all">萵苣 (照光促進)</button>
+                  <button id="seed-butterfly" onclick="toggleSeedLight(false)" class="flex-1 py-1.5 px-3 rounded bg-black/50 border border-white/10 text-gray-300 text-xs transition-all">粉蝶花 (照光抑制)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side Visualization -->
+            <div class="md:col-span-7 flex flex-col items-center justify-center p-4 bg-black/30 rounded-xl border border-white/5 min-h-[220px]">
+              <!-- Success status meter -->
+              <div class="text-center mb-4">
+                <div class="text-xs text-gray-400 font-mono uppercase tracking-widest">萌發概率 (Germination Index)</div>
+                <div class="text-4xl md:text-5xl font-black font-mono tracking-tight mt-1" id="germinationRate" style="color: var(--primary);">0%</div>
+                <div class="text-xs mt-1" id="sim-status-desc" style="color: var(--primary);">水分不足，代謝無法激活。</div>
+              </div>
+
+              <!-- Interactive Plant Grow SVG -->
+              <div class="w-28 h-28 relative">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <!-- Pot/Soil -->
+                  <path d="M 20,80 L 80,80 L 70,95 L 30,95 Z" fill="#3e2723" />
+                  <line x1="15" y1="80" x2="85" y2="80" stroke="#5d4037" stroke-width="3" />
+                  
+                  <!-- Seed / Sprout -->
+                  <g id="seed-visual">
+                    <!-- Seed Shell -->
+                    <ellipse cx="50" cy="75" rx="10" ry="7" fill="#8d6e63" id="seed-shell" />
+                    <!-- Sprout stem (dynamic path) -->
+                    <path d="M 50,75 Q 50,75 50,75" fill="none" stroke="#81c784" stroke-width="4" stroke-linecap="round" id="sprout-stem" />
+                    <!-- Left leaf -->
+                    <path d="M 50,75" fill="#c8e6c9" id="leaf-left" />
+                    <!-- Right leaf -->
+                    <path d="M 50,75" fill="#a5d6a7" id="leaf-right" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 提示：水分>70%, 溫度25-35°C, 氧氣>60% 為一般萌發黃金條件</span>
+          <span class="text-emerald-400">關鍵：水(軟化/水解/運送)、溫度(酵素)、氧氣(有氧呼吸)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Physiological factors & Dormancy -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-5">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-lock text-emerald-400"></i> 生理機制之鎖：種子的休眠 (Dormancy)
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">05 / 生理因素</span>
+          </div>
+          <p class="text-gray-300 text-xs md:text-sm mb-4 leading-relaxed">
+            即使在外界環境完全適宜（水分、溫度、氧氣充足）的條件下，種子仍不會萌發，這種生理現象稱為<strong>休眠</strong>。這是植物避免提前萌發、保證物種度冬的自我防衛。
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-black/40 border border-white/5">
+              <span class="text-emerald-400 font-mono font-bold text-xs">LOCK 01</span>
+              <h4 class="text-sm font-bold text-white mt-1 mb-2">胚未成熟</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed">種子脫離母體時胚尚未發育完全。例如<strong>銀杏</strong>，需要數月甚至更長的時間等待胚熟。</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-black/40 border border-white/5">
+              <span class="text-emerald-400 font-mono font-bold text-xs">LOCK 02</span>
+              <h4 class="text-sm font-bold text-white mt-1 mb-2">低溫刺激需求</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed">必須經歷冬季的冰雪洗禮（低溫刺激），才能激活萌發生理。例如<strong>蘋果</strong>。</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-black/40 border border-white/5">
+              <span class="text-emerald-400 font-mono font-bold text-xs">LOCK 03</span>
+              <h4 class="text-sm font-bold text-white mt-1 mb-2">硬種皮屏障</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed">種皮堅硬無比，水與氧氣完全無法滲入。需透過昆蟲啃咬、野火燒灼或沙土磨損才能破解。</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-black/40 border border-white/5">
+              <span class="text-emerald-400 font-mono font-bold text-xs">LOCK 04</span>
+              <h4 class="text-sm font-bold text-white mt-1 mb-2">抑制萌芽物質</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed"><strong>番茄、木瓜</strong>種子外的膠狀物富含<strong>離層酸 (ABA)</strong>。必須用大量水洗去離層酸，並合成<strong>吉貝素 (GA)</strong> 方能萌發。</p>
+            </div>
+          </div>
+          
+          <div class="mt-4 p-3 bg-emerald-950/20 rounded-lg border border-emerald-500/20 flex justify-between items-center">
+            <span class="text-xs text-emerald-300"><i class="fa-solid fa-key mr-1"></i> 解鎖休眠黑科技：在農業上可用人工刻痕、水洗、低溫冷凍或吉貝素處理，加速發芽。</span>
+            <button onclick="breakDormancyEffect()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-mono font-bold rounded transition-colors shadow">BREAK LOCK</button>
+          </div>
+        </div>
+        
+        <div class="pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 抑制物質與激素平衡是4-3植物激素的關鍵伏筆</span>
+          <span class="text-emerald-400">關鍵：胚未熟、低溫、硬種皮、離層酸</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Epigeal vs Hypogeal Germination -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-6">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-arrows-up-down text-emerald-400"></i> 生長競速：子葉出土型 vs 不出土型
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">06 / 萌發型式</span>
+          </div>
+          <p class="text-gray-300 text-xs md:text-sm mb-4 leading-relaxed">
+            種子萌發時，哪一部分「軸」長得比較快，決定了子葉最終是在地面上行光合作用，還是留在泥土下化作春泥：
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Epigeal -->
+            <div class="p-4 rounded-xl bg-black/40 border border-emerald-500/10 hover:border-emerald-500/30 transition-all flex gap-4">
+              <div class="w-12 h-12 rounded bg-emerald-950 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-arrow-up text-emerald-400 text-xl"></i>
+              </div>
+              <div>
+                <h4 class="text-base font-bold text-emerald-300 mb-1">子葉出土型 (Epigeal)</h4>
+                <p class="text-[11px] text-emerald-400 font-mono mb-2">下胚軸生長速度 ＞ 上胚軸生長速度</p>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  下胚軸迅速向上伸長，硬是把<strong>子葉和胚芽一起頂出地表</strong>。
+                </p>
+                <span class="text-[11px] text-gray-500 block mt-2">代表植物：菜豆、蓖麻、洋蔥</span>
+              </div>
+            </div>
+
+            <!-- Hypogeal -->
+            <div class="p-4 rounded-xl bg-black/40 border border-cyan-500/10 hover:border-cyan-500/30 transition-all flex gap-4">
+              <div class="w-12 h-12 rounded bg-cyan-950 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-arrow-down-long text-cyan-400 text-xl"></i>
+              </div>
+              <div>
+                <h4 class="text-base font-bold text-cyan-300 mb-1">子葉不出土型 (Hypogeal)</h4>
+                <p class="text-[11px] text-cyan-400 font-mono mb-2">上胚軸生長速度 ＞ 下胚軸生長速度</p>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  上胚軸迅速伸長，而下胚軸幾乎不伸長，導致<strong>子葉頑固地留在土壤裡</strong>。
+                </p>
+                <span class="text-[11px] text-gray-500 block mt-2">代表植物：玉米、豌豆</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Axis illustration hot-spot -->
+          <div class="mt-4 p-4 rounded-xl bg-black/60 border border-white/5 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div class="text-xs text-gray-400 max-w-xl">
+              <span class="text-white font-bold"><i class="fa-solid fa-circle-nodes text-emerald-400"></i> 生物學術語界定：</span><br>
+              以「子葉附著點」為界：附著點以上稱為<strong>上胚軸</strong>，發育為莖葉；附著點以下、至胚根上方為<strong>下胚軸</strong>。
+            </div>
+            <div class="flex gap-2 font-mono text-[10px]">
+              <span class="px-2 py-1 bg-emerald-950 border border-emerald-500/20 text-emerald-400 rounded">下胚軸 $\rightarrow$ 出土</span>
+              <span class="px-2 py-1 bg-cyan-950 border border-cyan-500/20 text-cyan-400 rounded">上胚軸 $\rightarrow$ 不出土</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 豌豆是雙子葉，但它是「不出土型」，不可死背單雙子葉</span>
+          <span class="text-emerald-400">關鍵：上下胚軸的生長速度差</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Beans Growth Detail -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-7">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-seedling text-emerald-400"></i> 雙子葉典範：菜豆的破土史詩
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">07 / 菜豆發育</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- Detailed Sprout hook explanation -->
+            <div class="md:col-span-7 space-y-4">
+              <div onclick="interactiveCardClick(this)" class="p-4 rounded-xl bg-black/40 border border-emerald-500/20 hover:border-emerald-400 transition-all cursor-pointer">
+                <h4 class="text-sm font-bold text-emerald-300 mb-1"><i class="fa-solid fa-anchor mr-1"></i> 第一步：下胚軸彎鉤</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  下胚軸在土壤中不是直立生長，而是彎曲成<strong>鉤狀（Hook）</strong>頂出地表。這樣能以強壯的彎角承受摩擦阻力，保護柔弱的頂端胚芽不被尖石割傷。
+                </p>
+              </div>
+
+              <div onclick="interactiveCardClick(this)" class="p-4 rounded-xl bg-black/40 border border-emerald-500/20 hover:border-emerald-400 transition-all cursor-pointer">
+                <h4 class="text-sm font-bold text-emerald-300 mb-1"><i class="fa-solid fa-sun mr-1"></i> 第二步：光照伸直</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  當彎鉤感受到溫暖陽光的訊號時，會抑制其內側的生長，讓彎鉤<strong>迅速伸直</strong>，上胚軸與真葉隨即向上伸展，展開光合作用。
+                </p>
+              </div>
+
+              <div onclick="interactiveCardClick(this)" class="p-4 rounded-xl bg-black/40 border border-emerald-500/20 hover:border-emerald-400 transition-all cursor-pointer">
+                <h4 class="text-sm font-bold text-emerald-300 mb-1"><i class="fa-solid fa-leaf mr-1"></i> 第三步：子葉凋萎</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  初生根發育成健全的<strong>主根與側根（軸根系）</strong>。隨著子葉儲存的能量耗盡，它們會逐漸乾癟、凋萎並自動脫落。
+                </p>
+              </div>
+            </div>
+
+            <!-- Visualization Info card -->
+            <div class="md:col-span-5 p-5 rounded-xl bg-emerald-950/20 border border-emerald-500/20 flex flex-col items-center text-center">
+              <div class="w-16 h-16 rounded-full bg-emerald-900/50 flex items-center justify-center mb-4 border border-emerald-500/30">
+                <i class="fa-solid fa-shield-halved text-emerald-300 text-3xl"></i>
+              </div>
+              <h4 class="text-base font-bold text-white mb-2">下胚軸彎鉤：自然的智慧保護</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">
+                如果在土壤中直接將胚芽往上推，泥土的粗糙顆粒將直接摧毀柔嫩的生長點。彎折的下胚軸如同一具「先鋒盾牌」，在前方開路！
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 菜豆發育成「軸根系」：主根明顯，側根自旁延伸</span>
+          <span class="text-emerald-400">關鍵：鉤狀下胚軸保護頂端生長點</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Corn Growth Detail -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-8">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-wheat-awn text-cyan-400"></i> 單子葉典範：玉米的突圍與不定根
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">08 / 玉米發育</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- Sprout hook explanation -->
+            <div class="md:col-span-7 space-y-4">
+              <div onclick="interactiveCardClick(this)" class="p-4 rounded-xl bg-black/40 border border-cyan-500/20 hover:border-cyan-400 transition-all cursor-pointer">
+                <h4 class="text-sm font-bold text-cyan-300 mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> 特化尖兵：芽鞘 (Coleoptile)</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  玉米胚芽外部包覆著一層管狀的硬殼——<strong>芽鞘</strong>。芽鞘代替胚芽承受破土的摩擦力，直至突出地表。
+                </p>
+              </div>
+
+              <div onclick="interactiveCardClick(this)" class="p-4 rounded-xl bg-black/40 border border-cyan-500/20 hover:border-cyan-400 transition-all cursor-pointer">
+                <h4 class="text-sm font-bold text-cyan-300 mb-1"><i class="fa-solid fa-sun mr-1"></i> 光照煞車：幼葉突出</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  陽光會抑止芽鞘的繼續伸長，此時幼嫩的真葉（幼葉）會突破芽鞘，伸向陽光進行光合作用。
+                </p>
+              </div>
+
+              <div onclick="interactiveCardClick(this)" class="p-4 rounded-xl bg-black/40 border border-cyan-500/20 hover:border-cyan-400 transition-all cursor-pointer">
+                <h4 class="text-sm font-bold text-cyan-300 mb-1"><i class="fa-solid fa-network-wired mr-1"></i> 主根萎縮與不定根（鬚根系）</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                  胚根發育的初生根很快會萎縮。取而代之的是在莖基部長出大量的<strong>不定根</strong>，發育成均勻分佈的<strong>鬚根系</strong>，牢固抓穩土壤。
+                </p>
+              </div>
+            </div>
+
+            <!-- Visualization Info card -->
+            <div class="md:col-span-5 p-5 rounded-xl bg-cyan-950/20 border border-cyan-500/20 flex flex-col items-center text-center">
+              <div class="w-16 h-16 rounded-full bg-cyan-900/50 flex items-center justify-center mb-4 border border-cyan-500/30">
+                <i class="fa-solid fa-helmet-safety text-cyan-300 text-3xl"></i>
+              </div>
+              <h4 class="text-base font-bold text-white mb-2">芽鞘：鋼鐵頭盔的生命防護</h4>
+              <p class="text-xs text-gray-400 leading-relaxed">
+                與菜豆「彎腰破土」不同，玉米選擇了直挺挺地向上撞擊。包覆在胚芽外部的「芽鞘」就像頂特製的堅硬鋼盔，讓內部嬌弱的幼葉安全破土。
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 玉米胚乳、子葉隨著養分被掏空，最終將完全萎縮乾枯</span>
+          <span class="text-cyan-400">關鍵：芽鞘保護胚芽、鬚根系(不定根)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Light & Early Seedling Growth -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-9">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-sun text-emerald-400"></i> 綠色覺醒：幼苗的光合作用轉型
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">09 / 幼苗生長</span>
+          </div>
+          <p class="text-gray-300 text-xs md:text-sm mb-4 leading-relaxed">
+            種子儲存的備用能源非常有限。如果幼苗不能在金庫（胚乳或子葉）乾涸前建立「獨立自主的光合作用生產線」，等待它的將是死亡。這需要「光的刺激」來啟動關鍵重組：
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-5 rounded-xl bg-black/30 border border-white/5 flex flex-col items-center text-center">
+              <div class="w-12 h-12 rounded-lg bg-emerald-950/50 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-microscope text-emerald-400 text-xl"></i>
+              </div>
+              <h4 class="text-sm font-bold text-white mb-2">葉綠素 (Chlorophyll) 合成</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed">在黑暗中，植物呈黃白色的「白化（黃化）狀態」。一旦接受光照，光敏素等化學路徑會瘋狂合成葉綠素，將葉片染成翠綠。</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-black/30 border border-white/5 flex flex-col items-center text-center">
+              <div class="w-12 h-12 rounded-lg bg-emerald-950/50 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-diagram-project text-emerald-400 text-xl"></i>
+              </div>
+              <h4 class="text-sm font-bold text-white mb-2">葉綠體 (Chloroplast) 熟化</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed">光照會刺激前葉綠體轉變為結構完整、具有層疊類囊體膜的發育熟化葉綠體，開啟高效的光反應路徑。</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-black/30 border border-white/5 flex flex-col items-center text-center">
+              <div class="w-12 h-12 rounded-lg bg-emerald-950/50 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-leaf text-emerald-400 text-xl"></i>
+              </div>
+              <h4 class="text-sm font-bold text-white mb-2">型態演變 (Photomorphogenesis)</h4>
+              <p class="text-[11px] text-gray-400 leading-relaxed">光會促使莖部停止盲目的徒長、下胚軸彎鉤迅速伸直、葉片展開，將所有資源分配給太陽能捕捉網。</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-4 p-3 bg-black/40 rounded border border-white/5 text-[11px] text-gray-400 text-center">
+          <span class="text-white font-bold">結論：</span> <strong>「光照」</strong>是決定幼苗由異營性生長（消耗種子儲能）轉化為自營性生長（光合作用生產）的最關鍵環境刺激因子。
+        </div>
+        
+        <div class="pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 黑暗中生長的「黃化苗」，其莖部節間會過度伸長以尋求光源</span>
+          <span class="text-emerald-400">關鍵：光刺激、葉綠素合成、型態轉化</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: Virtual interactive Quiz -->
+    <section class="slide-card flex flex-col justify-center p-4 md:p-8" id="slide-10">
+      <div class="cyber-glass p-6 md:p-10 rounded-2xl max-w-5xl w-full mx-auto border border-white/5 h-full flex flex-col justify-between">
+        <div class="h-full flex flex-col justify-between">
+          <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <h3 class="text-xl md:text-2xl font-bold flex items-center gap-2 text-white">
+              <i class="fa-solid fa-brain text-emerald-400"></i> 生物終極試煉：課堂即時反饋
+            </h3>
+            <span class="text-xs text-gray-500 font-mono">10 / 練習題</span>
+          </div>
+
+          <!-- Quiz Container -->
+          <div class="flex-1 flex flex-col justify-center">
+            <div class="bg-black/30 p-4 rounded-xl border border-white/10 mb-6">
+              <span class="text-xs font-mono text-emerald-400 mb-1 block">單選題 (龍騰課後習題變型)</span>
+              <p class="text-sm md:text-base font-bold text-white leading-relaxed">
+                下列有關植物種子萌芽與發育的生理敘述，何者正確？
+              </p>
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button onclick="checkAnswer(this, false, '所有植物的種子萌發皆與光照毫無關聯。實際上，萵苣需要光照促進、粉蝶花照光會受抑制。')" class="p-4 rounded-xl bg-black/30 border border-white/10 hover:border-white/30 text-left transition-all text-xs md:text-sm text-gray-300 flex items-center gap-3">
+                <span class="w-6 h-6 rounded bg-black/60 flex items-center justify-center font-bold text-emerald-400 font-mono">A</span>
+                <span>所有植物種子萌芽與否均與光無關</span>
+              </button>
+
+              <button onclick="checkAnswer(this, false, '菜豆是雙子葉，並無「芽鞘」這類構造。它是由「鉤狀下胚軸」頂出地表來防護生長點。')" class="p-4 rounded-xl bg-black/30 border border-white/10 hover:border-white/30 text-left transition-all text-xs md:text-sm text-gray-300 flex items-center gap-3">
+                <span class="w-6 h-6 rounded bg-black/60 flex items-center justify-center font-bold text-emerald-400 font-mono">B</span>
+                <span>菜豆種子萌發時，芽鞘會保護並協助胚芽伸出土壤</span>
+              </button>
+
+              <button onclick="checkAnswer(this, false, '玉米是單子葉「有胚乳種子」，子葉不儲存養分，只做吸收運送。養分主要來自胚乳。')" class="p-4 rounded-xl bg-black/30 border border-white/10 hover:border-white/30 text-left transition-all text-xs md:text-sm text-gray-300 flex items-center gap-3">
+                <span class="w-6 h-6 rounded bg-black/60 flex items-center justify-center font-bold text-emerald-400 font-mono">C</span>
+                <span>玉米種子萌發時，子葉所儲存的養分是主要營養來源</span>
+              </button>
+
+              <button onclick="checkAnswer(this, true, '正確！吉貝素會刺激禾穀類種子之糊粉層，加速合成澱粉分解酶，使胚乳養分得以下降分解、供生長的胚使用。')" class="p-4 rounded-xl bg-black/30 border border-white/10 hover:border-white/30 text-left transition-all text-xs md:text-sm text-gray-300 flex items-center gap-3">
+                <span class="w-6 h-6 rounded bg-black/60 flex items-center justify-center font-bold text-emerald-400 font-mono">D</span>
+                <span>吉貝素與禾穀類種子萌芽與澱粉分解酶的合成有關</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Feedback message box -->
+            <div id="quizFeedback" class="mt-4 p-3 rounded-lg hidden transition-all text-xs"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-2 border-t border-white/5 flex justify-between items-center text-xs text-gray-500 font-mono">
+          <span>* 答對會引爆物理彩帶發射器、震動感與三和弦和音</span>
+          <span class="text-emerald-400">正確答案：D</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation & Controls -->
+  <footer class="relative z-20 flex justify-between items-center bg-opacity-80 cyber-glass px-4 py-3 rounded-xl border border-white/5">
+    <!-- Prev button -->
+    <button onclick="prevSlide()" class="px-4 py-2 rounded-lg bg-black/40 hover:bg-black/60 text-white transition-colors border border-white/10 flex items-center gap-2 text-xs md:text-sm">
+      <i class="fa-solid fa-arrow-left"></i> 上一頁
+    </button>
+
+    <!-- Slide progress indicators -->
+    <div class="flex items-center gap-2">
+      <span id="slideCounter" class="text-xs font-mono text-gray-400 mr-2">1 / 11</span>
+      <!-- Dots container -->
+      <div class="hidden md:flex items-center gap-1.5" id="dotsContainer">
+        <!-- Javascript dynamic dot generation -->
+      </div>
+    </div>
+
+    <!-- Next button -->
+    <button onclick="nextSlide()" class="px-4 py-2 rounded-lg bg-black/40 hover:bg-black/60 text-white transition-colors border border-white/10 flex items-center gap-2 text-xs md:text-sm">
+      下一頁 <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </footer>
+
+  <!-- Web Audio API and interactive logic script -->
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 11;
+    let audioCtx = null;
+    let audioEnabled = true;
+
+    // Simulation lab state
+    let isLettuce = true;
+
+    // Audio setup on user interaction
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    // Toggle Audio setting
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const volumeIcon = document.getElementById('volumeIcon');
+      if (audioEnabled) {
+        volumeIcon.className = 'fa-solid fa-volume-high';
+        playNotificationTone(440, 'sine', 0.1);
+      } else {
+        volumeIcon.className = 'fa-solid fa-volume-xmark';
+      }
+    }
+
+    // Sound Synthesizers via Web Audio API
+    function playNotificationTone(freq, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        // Envelope
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playSuccessChord() {
+      if (!audioEnabled) return;
+      initAudio();
+      try {
+        const chords = [261.63, 329.63, 392.00, 523.25]; // C Major triad chord
+        chords.forEach((freq, index) => {
+          setTimeout(() => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.6);
+          }, index * 80);
+        });
+      } catch(e) {}
+    }
+
+    function playFailureBuzz() {
+      if (!audioEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } catch(e) {}
+    }
+
+    // Interactive general clicking (Haptic, sound)
+    function interactiveCardClick(element) {
+      playNotificationTone(330, 'triangle', 0.1);
+      if (navigator.vibrate) {
+        navigator.vibrate(20);
+      }
+      
+      // visual feedback element class toggle
+      element.classList.add('border-emerald-400');
+      setTimeout(() => {
+        element.classList.remove('border-emerald-400');
+      }, 300);
+    }
+
+    // Break Dormancy Special effect animation
+    function breakDormancyEffect() {
+      playNotificationTone(587.33, 'sine', 0.2);
+      if (navigator.vibrate) {
+        navigator.vibrate([40, 40, 40]);
+      }
+      
+      // Particle Burst
+      createConfettiAtCenter(window.innerWidth/2, window.innerHeight/2, '#10b981');
+    }
+
+    // Slide Swapping Navigation Engine
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      
+      // Synth sound slide switch
+      playNotificationTone(350 + (index * 40), 'sine', 0.08);
+
+      const slides = document.querySelectorAll('.slide-card');
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active', 'prev', 'next');
+        if (i === index) {
+          slide.classList.add('active');
+        } else if (i < index) {
+          slide.classList.add('prev');
+        } else {
+          slide.classList.add('next');
+        }
+      });
+
+      currentSlide = index;
+      document.getElementById('slideCounter').innerText = `${currentSlide + 1} / ${totalSlides}`;
+      
+      // Highlight dot
+      const dots = document.querySelectorAll('.slide-dot');
+      dots.forEach((dot, i) => {
+        if (i === index) {
+          dot.classList.add('bg-emerald-400', 'scale-125');
+          dot.classList.remove('bg-gray-600');
+        } else {
+          dot.classList.remove('bg-emerald-400', 'scale-125');
+          dot.classList.add('bg-gray-600');
+        }
+      });
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    // Keybindings listener
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
+    // Mobile Swipe mechanism
+    let startX = 0;
+    window.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+    });
+
+    window.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].clientX - startX;
+      if (Math.abs(diffX) > 80) {
+        if (diffX < 0) {
+          nextSlide();
+        } else {
+          prevSlide();
+        }
+      }
+    });
+
+    // Dynamic Dot generators
+    function generateNavDots() {
+      const dotsContainer = document.getElementById('dotsContainer');
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('button');
+        dot.className = `w-2 h-2 rounded-full slide-dot transition-all ${i === 0 ? 'bg-emerald-400 scale-125' : 'bg-gray-600 hover:bg-gray-400'}`;
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    // Dynamic Theme Swapping Engine
+    function changeTheme(themeName) {
+      playNotificationTone(600, 'sine', 0.05);
+      const root = document.documentElement;
+      
+      const themes = {
+        emerald: {
+          primary: '#10b981',
+          primaryGlow: 'rgba(16, 185, 129, 0.4)',
+          secondary: '#059669',
+          accent: '#34d399',
+          bgDark: '#060d0a',
+          bgCard: 'rgba(12, 24, 18, 0.75)'
+        },
+        cyber: {
+          primary: '#06b6d4',
+          primaryGlow: 'rgba(6, 182, 212, 0.4)',
+          secondary: '#0891b2',
+          accent: '#ec4899',
+          bgDark: '#080510',
+          bgCard: 'rgba(15, 8, 30, 0.75)'
+        },
+        solar: {
+          primary: '#f59e0b',
+          primaryGlow: 'rgba(245, 158, 11, 0.4)',
+          secondary: '#d97706',
+          accent: '#facc15',
+          bgDark: '#120b02',
+          bgCard: 'rgba(30, 18, 5, 0.75)'
+        },
+        deepblue: {
+          primary: '#2563eb',
+          primaryGlow: 'rgba(37, 99, 235, 0.4)',
+          secondary: '#1d4ed8',
+          accent: '#38bdf8',
+          bgDark: '#020512',
+          bgCard: 'rgba(5, 12, 35, 0.75)'
+        },
+        radioactive: {
+          primary: '#d946ef',
+          primaryGlow: 'rgba(217, 70, 239, 0.4)',
+          secondary: '#c026d3',
+          accent: '#a3e635',
+          bgDark: '#0e0212',
+          bgCard: 'rgba(25, 5, 30, 0.75)'
+        }
+      };
+
+      const selected = themes[themeName];
+      root.style.setProperty('--primary', selected.primary);
+      root.style.setProperty('--primary-glow', selected.primaryGlow);
+      root.style.setProperty('--secondary', selected.secondary);
+      root.style.setProperty('--accent', selected.accent);
+      root.style.setProperty('--bg-dark', selected.bgDark);
+      root.style.setProperty('--bg-card', selected.bgCard);
+
+      // Re-update simulated elements colors
+      updateSimulator();
+    }
+
+    // -------------------------------------------------------------
+    // SIMULATOR LOGIC & DYNAMIC SPROUT DRAWING
+    // -------------------------------------------------------------
+    function toggleSeedLight(isLettuceSelected) {
+      isLettuce = isLettuceSelected;
+      playNotificationTone(400, 'triangle', 0.08);
+      
+      const lettuceBtn = document.getElementById('seed-lettuce');
+      const butterflyBtn = document.getElementById('seed-butterfly');
+      
+      if (isLettuce) {
+        lettuceBtn.className = 'flex-1 py-1.5 px-3 rounded bg-emerald-500 text-black font-bold text-xs transition-all';
+        butterflyBtn.className = 'flex-1 py-1.5 px-3 rounded bg-black/50 border border-white/10 text-gray-300 text-xs transition-all';
+      } else {
+        butterflyBtn.className = 'flex-1 py-1.5 px-3 rounded bg-emerald-500 text-black font-bold text-xs transition-all';
+        lettuceBtn.className = 'flex-1 py-1.5 px-3 rounded bg-black/50 border border-white/10 text-gray-300 text-xs transition-all';
+      }
+      updateSimulator();
+    }
+
+    function updateSimulator() {
+      const water = parseInt(document.getElementById('sim-water').value);
+      const temp = parseInt(document.getElementById('sim-temp').value);
+      const oxygen = parseInt(document.getElementById('sim-oxygen').value);
+
+      document.getElementById('val-water').innerText = `${water}%`;
+      document.getElementById('val-temp').innerText = `${temp}°C`;
+      document.getElementById('val-oxygen').innerText = `${oxygen}%`;
+
+      // Germination success formulation
+      let rate = 0;
+      let desc = "";
+
+      if (water < 30) {
+        rate = Math.max(0, water * 0.5);
+        desc = "水分嚴重不足：水解酵素無法被激活。";
+      } else if (temp < 10) {
+        rate = Math.max(0, temp * 2);
+        desc = "溫度過低：細胞代謝反應近乎停擺。";
+      } else if (temp > 42) {
+        rate = Math.max(0, (50 - temp) * 3);
+        desc = "溫度過高：酵素可能受熱變性失活。";
+      } else if (oxygen < 20) {
+        rate = oxygen * 1.5;
+        desc = "氧氣不夠：有氧呼吸受阻，ATP能量匱乏。";
+      } else {
+        // base rate calculation in golden window
+        let waterScore = (water >= 70) ? 35 : (water * 0.4);
+        let tempScore = (temp >= 25 && temp <= 38) ? 35 : (temp * 0.7);
+        let oxyScore = (oxygen >= 60) ? 30 : (oxygen * 0.4);
+        
+        // Light factor
+        let lightInfluence = 0;
+        if (isLettuce) {
+          // Lettuce prefers light, so high oxygen / ambient represents perfect environment
+          lightInfluence = 10; 
+        } else {
+          // Butterfly Pea seed hates intense photomorphogenesis signals during germination
+          lightInfluence = -5;
+        }
+
+        rate = Math.min(100, Math.round(waterScore + tempScore + oxyScore + lightInfluence));
+        rate = Math.max(0, rate);
+
+        if (rate >= 80) {
+          desc = "完美萌發環境！胚根順利破殼，生命誕生！";
+        } else if (rate >= 50) {
+          desc = "萌發機率中等：生長稍微遲緩。";
+        } else {
+          desc = "生長受壓抑：某項因子逼近生理極限。";
+        }
+      }
+
+      // Display Rate
+      const rateEl = document.getElementById('germinationRate');
+      rateEl.innerText = `${rate}%`;
+      document.getElementById('sim-status-desc').innerText = desc;
+
+      // Update SVG Sprout Stem and leaves dynamically depending on rate
+      const stem = document.getElementById('sprout-stem');
+      const leafL = document.getElementById('leaf-left');
+      const leafR = document.getElementById('leaf-right');
+      const seedShell = document.getElementById('seed-shell');
+
+      if (rate >= 50) {
+        const progress = (rate - 50) / 50; // 0 to 1
+        const stemHeight = 75 - (progress * 35);
+        const curveX = 50 + Math.sin(progress * Math.PI) * 12;
+        
+        // Dynamic stem path
+        stem.setAttribute('d', `M 50,75 Q ${curveX},${(75 + stemHeight)/2} 50,${stemHeight}`);
+        stem.setAttribute('stroke', '#a3e635');
+        
+        // Leaves appearance
+        leafL.setAttribute('d', `M 50,${stemHeight} Q 40,${stemHeight-10} 35,${stemHeight-2}`);
+        leafR.setAttribute('d', `M 50,${stemHeight} Q 60,${stemHeight-10} 65,${stemHeight-2}`);
+        leafL.setAttribute('fill', '#86efac');
+        leafR.setAttribute('fill', '#4ade80');
+        
+        // Split seed shell
+        seedShell.setAttribute('rx', '12');
+        seedShell.setAttribute('fill', '#a16207');
+      } else {
+        // reset Sprout
+        stem.setAttribute('d', `M 50,75 Q 50,75 50,75`);
+        leafL.setAttribute('d', `M 50,75`);
+        leafR.setAttribute('d', `M 50,75`);
+        seedShell.setAttribute('rx', '10');
+        seedShell.setAttribute('fill', '#8d6e63');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // QUIZ GAME ENGINE WITH FEEDBACK & CONFETTI
+    // -------------------------------------------------------------
+    let hasAnswered = false;
+
+    function checkAnswer(button, isCorrect, explanation) {
+      if (hasAnswered) return;
+      hasAnswered = true;
+
+      const feedbackEl = document.getElementById('quizFeedback');
+      feedbackEl.classList.remove('hidden');
+
+      if (isCorrect) {
+        button.className = "p-4 rounded-xl bg-emerald-950/80 border-2 border-emerald-400 text-left transition-all text-xs md:text-sm text-white flex items-center gap-3 active-pulse";
+        
+        feedbackEl.className = "mt-4 p-3 rounded-lg text-emerald-300 bg-emerald-950/40 border border-emerald-500/30 text-xs";
+        feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-400"></i> <strong>回答正確！</strong> ${explanation}`;
+        
+        // Launch rewards
+        playSuccessChord();
+        if (navigator.vibrate) {
+          navigator.vibrate([100, 50, 100]);
+        }
+
+        // Trigger physical confetti cascade from correct option button placement
+        const rect = button.getBoundingClientRect();
+        createConfettiBurst(rect.left + rect.width/2, rect.top + rect.height/2);
+
+      } else {
+        button.className = "p-4 rounded-xl bg-red-950/80 border-2 border-red-500 text-left transition-all text-xs md:text-sm text-white flex items-center gap-3";
+        
+        feedbackEl.className = "mt-4 p-3 rounded-lg text-red-300 bg-red-950/40 border border-red-500/30 text-xs";
+        feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1 text-red-400"></i> <strong>回答錯誤：</strong> ${explanation}`;
+        
+        playFailureBuzz();
+        if (navigator.vibrate) {
+          navigator.vibrate(250);
+        }
+      }
+
+      // disable other buttons hover styling
+      setTimeout(() => {
+        // Unlock slide forward if desired
+      }, 500);
+    }
+
+    // -------------------------------------------------------------
+    // BACKGROUND CANVAS BACKGROUND SYSTEM
+    // -------------------------------------------------------------
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = Math.random() * 0.3 - 0.15;
+        this.speedY = Math.random() * 0.2 - 0.1;
+        this.alpha = Math.random() * 0.5 + 0.1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+          this.reset();
+        }
+      }
+      draw() {
+        const themeColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+        ctx.fillStyle = themeColor;
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(60, Math.round(window.innerWidth / 20));
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    // -------------------------------------------------------------
+    // INTERACTIVE PHYSICS CONFETTI SYSTEM
+    // -------------------------------------------------------------
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiList = [];
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    class Confetti {
+      constructor(x, y, customColor = null) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 4;
+        this.color = customColor || this.getRandomColor();
+        this.vx = Math.random() * 15 - 7.5;
+        this.vy = Math.random() * -15 - 5;
+        this.rotation = Math.random() * Math.PI;
+        this.rotationSpeed = Math.random() * 0.2 - 0.1;
+        this.gravity = 0.35;
+        this.life = 100;
+      }
+
+      getRandomColor() {
+        const palette = ['#10b981', '#34d399', '#a3e635', '#22c55e', '#60a5fa', '#38bdf8'];
+        return palette[Math.floor(Math.random() * palette.length)];
+      }
+
+      update() {
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotationSpeed;
+        this.life -= 1.2;
+      }
+
+      draw() {
+        confettiCtx.fillStyle = this.color;
+        confettiCtx.globalAlpha = this.life / 100;
+        confettiCtx.save();
+        confettiCtx.translate(this.x, this.y);
+        confettiCtx.rotate(this.rotation);
+        confettiCtx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+        confettiCtx.restore();
+      }
+    }
+
+    function createConfettiBurst(x, y) {
+      for (let i = 0; i < 70; i++) {
+        confettiList.push(new Confetti(x, y));
+      }
+    }
+
+    function createConfettiAtCenter(x, y, color) {
+      for (let i = 0; i < 40; i++) {
+        confettiList.push(new Confetti(x, y, color));
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiList.forEach((c, index) => {
+        c.update();
+        c.draw();
+        if (c.life <= 0 || c.y > confettiCanvas.height) {
+          confettiList.splice(index, 1);
+        }
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // -------------------------------------------------------------
+    // BOOTSTRAP INITIALIZATION
+    // -------------------------------------------------------------
+    window.onload = function() {
+      resizeCanvas();
+      resizeConfettiCanvas();
+      initParticles();
+      generateNavDots();
+      updateSimulator();
+      
+      // Start Anim loops
+      animateParticles();
+      animateConfetti();
+    };
+
+    window.onresize = function() {
+      resizeCanvas();
+      resizeConfettiCanvas();
+      initParticles();
+    };
+  </script>
+</body>
+</html>
